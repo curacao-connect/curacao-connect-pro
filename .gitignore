@@ -1,0 +1,11 @@
+node_modules
+.next
+.vercel
+.turbo
+dist
+coverage
+.env
+.env.local
+.env.production
+wrangler.toml.bak
+.DS_Store
