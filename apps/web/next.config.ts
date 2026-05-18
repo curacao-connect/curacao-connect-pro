@@ -1,12 +1,11 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
-
-const appDir = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   turbopack: {
-    root: appDir,
+    // pnpm junctions resolve to the monorepo-root .pnpm store, so the
+    // Turbopack boundary must cover the whole workspace, not just apps/web.
+    root: path.resolve(__dirname, "../.."),
   },
 };
 
