@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Curaçao Connect Pro — AI Tourism Concierge Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* ─── RESET & BASE ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #0A192F; color: #fff; overflow-x: hidden; }
+
+  /* ─── DESIGN TOKENS ─── */
+  :root {
+    --teal: #00E5FF;
+    --teal-dark: #00B8CC;
+    --ocean: #0A192F;
+    --ocean-mid: #112240;
+    --ocean-light: #1A3356;
+    --sand: #F5E6D3;
+    --orange: #FF6B35;
+    --orange-dark: #E55A25;
+    --white: #ffffff;
+    --text-muted: #8892B0;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(0,229,255,0.15);
+    --radius: 16px;
+    --radius-lg: 24px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-teal: 0 0 40px rgba(0,229,255,0.15);
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  h1,h2,h3,h4 { font-family: 'Poppins', sans-serif; font-weight: 700; line-height: 1.2; }
+  h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); }
+  h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+  h3 { font-size: clamp(1.2rem, 2.5vw, 1.6rem); }
+  p { line-height: 1.7; color: var(--text-muted); }
+
+  /* ─── UTILITIES ─── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .gradient-text { background: linear-gradient(135deg, var(--teal), var(--orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px; border-radius: 50px; font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; border: none;
+    transition: all 0.3s ease; text-decoration: none; font-family: 'Inter', sans-serif;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: var(--ocean); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,229,255,0.35); }
+  .btn-secondary { background: transparent; color: var(--white); border: 2px solid var(--teal); }
+  .btn-secondary:hover { background: rgba(0,229,255,0.1); transform: translateY(-2px); }
+  .btn-orange { background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: var(--white); }
+  .btn-orange:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,107,53,0.35); }
+  .section-tag { display: inline-block; padding: 6px 16px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .tag-teal { background: rgba(0,229,255,0.1); color: var(--teal); border: 1px solid rgba(0,229,255,0.3); }
+  .tag-orange { background: rgba(255,107,53,0.1); color: var(--orange); border: 1px solid rgba(255,107,53,0.3); }
+
+  /* ─── FADE UP ANIMATION ─── */
+  .fade-up { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .fade-up-delay-1 { transition-delay: 0.1s; }
+  .fade-up-delay-2 { transition-delay: 0.2s; }
+  .fade-up-delay-3 { transition-delay: 0.3s; }
+  .fade-up-delay-4 { transition-delay: 0.4s; }
+
+  /* ─── STICKY HEADER ─── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 16px 0;
+    transition: all 0.3s ease;
+  }
+  header.scrolled {
+    background: rgba(10,25,47,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  header .container { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal), var(--ocean-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--white); }
+  .logo-text span { color: var(--teal); }
+  nav { display: flex; align-items: center; gap: 32px; }
+  nav a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  nav a:hover { color: var(--teal); }
+  .nav-cta { display: flex; align-items: center; gap: 12px; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; }
+  .hamburger span { width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: all 0.3s; }
+  .mobile-nav { display: none; position: fixed; top: 73px; left: 0; right: 0; background: rgba(10,25,47,0.98); padding: 24px; border-bottom: 1px solid var(--glass-border); z-index: 999; flex-direction: column; gap: 20px; backdrop-filter: blur(20px); }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a { color: var(--text-muted); text-decoration: none; font-size: 1rem; font-weight: 500; padding: 8px 0; border-bottom: 1px solid var(--glass-border); }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://picsum.photos/id/104/1920/1080') center/cover no-repeat;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(10,25,47,0.92) 0%, rgba(10,25,47,0.75) 50%, rgba(10,25,47,0.88) 100%);
+  }
+  .hero-glow { position: absolute; top: -200px; right: -200px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%); }
+  .hero-glow-2 { position: absolute; bottom: -200px; left: -200px; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(255,107,53,0.08) 0%, transparent 70%); }
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 50px; background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3); font-size: 0.8rem; font-weight: 600; color: var(--teal); letter-spacing: 1px; margin-bottom: 28px; }
+  .hero-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+  .hero h1 { margin-bottom: 24px; }
+  .hero h1 em { font-style: normal; color: var(--teal); }
+  .hero p.subtitle { font-size: 1.2rem; color: rgba(255,255,255,0.75); margin-bottom: 40px; max-width: 600px; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 60px; }
+  .hero-stats { display: flex; gap: 40px; flex-wrap: wrap; }
+  .stat { }
+  .stat-number { font-size: 2rem; font-weight: 800; color: var(--white); font-family: 'Poppins', sans-serif; }
+  .stat-number span { color: var(--teal); }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .hero-scroll { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--teal), transparent); animation: scrollAnim 2s ease-in-out infinite; }
+  @keyframes scrollAnim { 0% { opacity: 0; transform: scaleY(0) translateY(-20px); } 50% { opacity: 1; transform: scaleY(1) translateY(0); } 100% { opacity: 0; transform: scaleY(0) translateY(20px); } }
+
+  /* ─── CURVED DIVIDER ─── */
+  .divider { line-height: 0; }
+  .divider svg { display: block; width: 100%; }
+
+  /* ─── CARDS SECTION (Travelers + Partners) ─── */
+  .cards-section { background: var(--ocean-mid); padding: 80px 0; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 48px; }
+  .audience-card {
+    padding: 36px; border-radius: var(--radius-lg);
+    position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .audience-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .audience-card.travelers { background: linear-gradient(135deg, #0d2137, #0a3050); border: 1px solid rgba(0,229,255,0.2); }
+  .audience-card.partners { background: linear-gradient(135deg, #2a1500, #3d1f00); border: 1px solid rgba(255,107,53,0.2); }
+  .audience-card.web { background: linear-gradient(135deg, #0d2137, #1a3356); border: 1px solid rgba(0,229,255,0.15); }
+  .card-icon { font-size: 3rem; margin-bottom: 20px; }
+  .audience-card h3 { font-size: 1.4rem; margin-bottom: 12px; }
+  .audience-card p { color: rgba(255,255,255,0.65); font-size: 0.95rem; }
+  .card-feature { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+  .card-feature::before { content: '✓'; color: var(--teal); font-weight: 700; }
+  .card-feature.orange::before { color: var(--orange); }
+  .card-tag { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .tag-blue { background: rgba(0,229,255,0.15); color: var(--teal); }
+  .tag-red { background: rgba(255,107,53,0.15); color: var(--orange); }
+
+  /* ─── AI CONCIERGE LAYER ─── */
+  .concierge-section { padding: 100px 0; position: relative; overflow: hidden; }
+  .concierge-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at center, rgba(0,229,255,0.04) 0%, transparent 70%); }
+  .concierge-center { text-align: center; max-width: 700px; margin: 0 auto 60px; }
+  .concierge-bot {
+    width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 24px;
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean));
+    border: 2px solid var(--teal);
+    display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    box-shadow: 0 0 40px rgba(0,229,255,0.3), inset 0 0 20px rgba(0,229,255,0.05);
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .concierge-features { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; margin-top: 24px; }
+  .concierge-feature { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+  .concierge-feature span { color: var(--teal); }
+
+  /* ─── SERVICE PILLARS ─── */
+  .pillars-section { padding: 100px 0; background: var(--ocean-mid); }
+  .pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 48px; }
+  .pillar-card {
+    padding: 36px 28px; border-radius: var(--radius-lg);
+    background: var(--glass); border: 1px solid var(--glass-border);
+    position: relative; overflow: hidden; cursor: pointer;
+    transition: all 0.4s ease;
+  }
+  .pillar-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    transition: opacity 0.4s ease; border-radius: var(--radius-lg);
+  }
+  .pillar-card.hotels::before { background: linear-gradient(135deg, rgba(0,229,255,0.08), transparent); }
+  .pillar-card.restaurants::before { background: linear-gradient(135deg, rgba(255,107,53,0.08), transparent); }
+  .pillar-card.cars::before { background: linear-gradient(135deg, rgba(0,229,255,0.08), transparent); }
+  .pillar-card.bars::before { background: linear-gradient(135deg, rgba(255,107,53,0.08), transparent); }
+  .pillar-card:hover::before { opacity: 1; }
+  .pillar-card:hover { transform: translateY(-8px); border-color: rgba(0,229,255,0.3); box-shadow: var(--shadow-teal); }
+  .pillar-card.restaurants:hover, .pillar-card.bars:hover { border-color: rgba(255,107,53,0.3); box-shadow: 0 0 40px rgba(255,107,53,0.15); }
+  .pillar-icon { font-size: 2.8rem; margin-bottom: 20px; display: block; }
+  .pillar-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+  .pillar-card.hotels .pillar-title, .pillar-card.cars .pillar-title { color: var(--teal); }
+  .pillar-card.restaurants .pillar-title, .pillar-card.bars .pillar-title { color: var(--orange); }
+  .pillar-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+  .pillar-features { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .pillar-features li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: rgba(255,255,255,0.75); }
+  .pillar-features li span.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .pillar-card.hotels .dot, .pillar-card.cars .dot { background: var(--teal); }
+  .pillar-card.restaurants .dot, .pillar-card.bars .dot { background: var(--orange); }
+
+  /* ─── TRAVEL AGENTS ─── */
+  .agents-section { padding: 100px 0; }
+  .agents-content { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  @media (max-width: 768px) { .agents-content { grid-template-columns: 1fr; } }
+  .agents-visual {
+    border-radius: var(--radius-lg); padding: 40px;
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-mid));
+    border: 1px solid rgba(0,229,255,0.2);
+    position: relative; overflow: hidden;
+  }
+  .agents-visual::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 80% 20%, rgba(0,229,255,0.08), transparent 50%); }
+  .commission-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 50px; margin-bottom: 24px;
+    background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,229,255,0.05));
+    border: 1px solid rgba(0,229,255,0.3); font-size: 1.6rem; font-weight: 800; color: var(--teal);
+  }
+  .agent-metric { margin-bottom: 20px; }
+  .agent-metric-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .agent-metric-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); position: relative; overflow: hidden; }
+  .agent-metric-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--teal), var(--teal-dark)); transition: width 1.5s ease; width: 0%; }
+  .agents-info h2 { margin-bottom: 20px; }
+  .agents-info p { margin-bottom: 32px; }
+  .agent-feature-list { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px; }
+  .agent-feature-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 0.95rem; color: rgba(255,255,255,0.8); }
+  .agent-feature-list li .icon { color: var(--teal); font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+
+  /* ─── REVENUE ENGINE / PRICING ─── */
+  .pricing-section { padding: 100px 0; background: var(--ocean-mid); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 48px; }
+  .pricing-card {
+    border-radius: var(--radius-lg); padding: 40px 32px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    position: relative; overflow: hidden; transition: all 0.3s ease;
+    display: flex; flex-direction: column;
+  }
+  .pricing-card:hover { transform: translateY(-4px); }
+  .pricing-card.featured {
+    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(0,229,255,0.02));
+    border-color: var(--teal);
+    box-shadow: var(--shadow-teal);
+  }
+  .pricing-card.featured::before { content: 'MOST POPULAR'; position: absolute; top: 16px; right: -30px; background: var(--teal); color: var(--ocean); font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; padding: 4px 40px; transform: rotate(45deg); transform-origin: center; }
+  .plan-name { font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .pricing-card:not(.featured) .plan-name { color: var(--text-muted); }
+  .pricing-card.featured .plan-name { color: var(--teal); }
+  .price { margin-bottom: 8px; }
+  .price-amount { font-size: 3rem; font-weight: 900; font-family: 'Poppins', sans-serif; color: var(--white); }
+  .price-period { font-size: 0.9rem; color: var(--text-muted); }
+  .price-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 28px; }
+  .plan-features { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .plan-features li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: rgba(255,255,255,0.8); }
+  .plan-features li .check { color: var(--teal); font-weight: 700; }
+  .plan-features li .cross { color: var(--text-muted); }
+  .plan-features li.disabled { color: var(--text-muted); text-decoration: line-through; }
+
+  /* ─── PLATFORM STACK ─── */
+  .stack-section { padding: 100px 0; }
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 48px; }
+  .stack-card {
+    padding: 36px 24px; border-radius: var(--radius); text-align: center;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+  }
+  .stack-card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.3); box-shadow: var(--shadow-teal); }
+  .stack-icon { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .stack-name { font-weight: 700; font-size: 1rem; color: var(--white); margin-bottom: 8px; }
+  .stack-desc { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* ─── CALLOUT SECTION ─── */
+  .callout-section { padding: 80px 0; background: var(--ocean-mid); }
+  .callout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+  .callout-item { display: flex; align-items: flex-start; gap: 16px; padding: 28px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-border); }
+  .callout-icon { font-size: 2rem; flex-shrink: 0; }
+  .callout-item h4 { font-size: 0.95rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+  .callout-item p { font-size: 0.82rem; }
+
+  /* ─── CTA SECTION ─── */
+  .cta-section {
+    padding: 120px 0; text-align: center;
+    background: linear-gradient(135deg, var(--ocean), var(--ocean-light));
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before { content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%); }
+  .cta-section h2 { margin-bottom: 20px; }
+  .cta-section p { font-size: 1.1rem; margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .cta-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── WHATSAPP FLOAT ─── */
+  .whatsapp-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 500;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #25D366; display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; cursor: pointer; box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+    transition: all 0.3s ease; border: none;
+    animation: bounceIn 1s ease 2s both;
+  }
+  .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 8px 30px rgba(37,211,102,0.5); }
+  @keyframes bounceIn { 0% { opacity: 0; transform: scale(0.5); } 80% { transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+  .whatsapp-pulse { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #25D366; animation: waPulse 2s ease infinite; }
+  @keyframes waPulse { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+  .whatsapp-tooltip { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); background: var(--ocean-mid); border: 1px solid var(--glass-border); color: var(--white); font-size: 0.8rem; font-weight: 600; padding: 8px 14px; border-radius: 8px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .whatsapp-float:hover .whatsapp-tooltip { opacity: 1; }
+
+  /* ─── FOOTER ─── */
+  footer { background: var(--ocean); border-top: 1px solid var(--glass-border); padding: 60px 0 32px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+  @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+  .footer-brand p { font-size: 0.9rem; margin-top: 16px; margin-bottom: 20px; }
+  .footer-links h5 { font-size: 0.8rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--white); margin-bottom: 16px; }
+  .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links ul li a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+  .footer-links ul li a:hover { color: var(--teal); }
+  .footer-bottom { border-top: 1px solid var(--glass-border); padding-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 16px; }
+  .footer-tagline { text-align: center; }
+  .footer-tagline .big { font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--white); letter-spacing: 2px; }
+  .footer-tagline .small { font-size: 0.85rem; color: var(--text-muted); font-style: italic; margin-top: 4px; }
+  .footer-bottom p { font-size: 0.82rem; color: var(--text-muted); }
+  .social-links { display: flex; gap: 12px; }
+  .social-link { width: 36px; height: 36px; border-radius: 8px; background: var(--glass); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; transition: all 0.2s; }
+  .social-link:hover { border-color: var(--teal); box-shadow: 0 0 15px rgba(0,229,255,0.2); transform: translateY(-2px); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(4px); }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--ocean-mid); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 40px; max-width: 540px; width: 100%; position: relative; transform: scale(0.9) translateY(20px); transition: all 0.3s ease; }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 8px; background: var(--glass); border: 1px solid var(--glass-border); color: var(--white); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .modal-close:hover { border-color: var(--orange); color: var(--orange); }
+  .modal-icon { font-size: 3rem; margin-bottom: 16px; }
+  .modal h3 { margin-bottom: 12px; }
+  .modal p { margin-bottom: 16px; font-size: 0.95rem; }
+  .modal .highlight { color: var(--teal); font-weight: 600; }
+  .modal-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .modal-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; color: rgba(255,255,255,0.8); }
+  .modal-list li::before { content: '→'; color: var(--teal); font-weight: 700; flex-shrink: 0; }
+  .modal-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ─── TOAST NOTIFICATION ─── */
+  .toast { position: fixed; bottom: 100px; right: 28px; z-index: 3000; background: var(--ocean-mid); border: 1px solid #25D366; border-radius: 12px; padding: 16px 20px; max-width: 300px; display: flex; align-items: flex-start; gap: 12px; transform: translateX(120%); transition: transform 0.4s ease; }
+  .toast.show { transform: translateX(0); }
+  .toast-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .toast-title { font-weight: 700; font-size: 0.9rem; color: var(--white); margin-bottom: 4px; }
+  .toast-msg { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* ─── WHATSAPP CHAT MOCK ─── */
+  .wa-chat { background: #0b141a; border-radius: 12px; overflow: hidden; border: 1px solid #1f2c34; margin-top: 16px; }
+  .wa-header { background: #1f2c34; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+  .wa-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--teal-dark)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .wa-name { font-size: 0.85rem; font-weight: 600; color: var(--white); }
+  .wa-status { font-size: 0.7rem; color: #25D366; }
+  .wa-messages { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .wa-msg { max-width: 80%; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; }
+  .wa-msg.received { background: #1f2c34; align-self: flex-start; border-bottom-left-radius: 2px; color: rgba(255,255,255,0.85); }
+  .wa-msg.sent { background: #005c4b; align-self: flex-end; border-bottom-right-radius: 2px; color: rgba(255,255,255,0.9); }
+  .wa-msg .time { font-size: 0.65rem; color: rgba(255,255,255,0.4); text-align: right; margin-top: 4px; }
+
+  /* ─── SECTION SPACING ─── */
+  section { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     STICKY HEADER
+════════════════════════════════════════════════════ -->
+<header id="mainHeader">
+  <div class="container">
+    <a href="#" class="logo">
+      <div class="logo-icon">🌊</div>
+      <div class="logo-text">Curaçao <span>Connect</span> Pro</div>
+    </a>
+    <nav>
+      <a href="#pillars">Services</a>
+      <a href="#agents">Travel Agents</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#stack">Platform</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="btn btn-secondary" onclick="openModal('partnerModal')">Partner Login</button>
+      <button class="btn btn-primary" onclick="openModal('getStartedModal')">Get Started ↗</button>
+    </div>
+    <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#pillars" onclick="toggleMobile()">Services</a>
+  <a href="#agents" onclick="toggleMobile()">Travel Agents</a>
+  <a href="#pricing" onclick="toggleMobile()">Pricing</a>
+  <a href="#stack" onclick="toggleMobile()">Platform</a>
+  <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="openModal('getStartedModal');toggleMobile()">Get Started ↗</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow-2"></div>
+  <div class="container" style="position:relative;z-index:1">
+    <div class="hero-content">
+      <div class="hero-badge fade-up">🚀 NOW IN BETA — CURAÇAO'S FIRST AI TOURISM PLATFORM</div>
+      <h1 class="fade-up fade-up-delay-1">
+        Curaçao <em>Connect</em> Pro<br>
+        <span style="font-size:0.6em;color:rgba(255,255,255,0.85);font-weight:500">AI Tourism Concierge Platform</span>
+      </h1>
+      <p class="subtitle fade-up fade-up-delay-2">
+        Connecting visitors, local businesses, and travel agents through <strong style="color:#25D366">WhatsApp</strong> and the web. Discover, book, and experience the best of Curaçao.
+      </p>
+      <div class="hero-actions fade-up fade-up-delay-3">
+        <button class="btn btn-primary" onclick="openModal('getStartedModal')" style="font-size:1rem;padding:16px 36px">
+          🏨 List Your Business
+        </button>
+        <button class="btn btn-secondary" onclick="openModal('agentModal')" style="font-size:1rem;padding:16px 36px">
+          🤝 I'm a Travel Agent
+        </button>
+      </div>
+      <div class="hero-stats fade-up fade-up-delay-4">
+        <div class="stat">
+          <div class="stat-number">4<span>+</span></div>
+          <div class="stat-label">Business Categories</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">12<span>–15%</span></div>
+          <div class="stat-label">Agent Commission</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">24<span>/7</span></div>
+          <div class="stat-label">AI Concierge</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">$49<span>/mo</span></div>
+          <div class="stat-label">Starting Price</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Curved divider -->
+<div class="divider" style="background:#0A192F">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,0 C360,60 1080,60 1440,0 L1440,60 L0,60 Z" fill="#112240"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TRAVELERS + PARTNERS CARDS
+════════════════════════════════════════════════════ -->
+<section class="cards-section" id="audiences">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <span class="section-tag tag-teal">WHO IT'S FOR</span>
+      <h2 class="fade-up">Three sides of the <span class="gradient-text">same platform</span></h2>
+      <p class="fade-up fade-up-delay-1" style="margin-top:16px">One unified platform that serves travelers, empowers local businesses, and rewards travel agents with automated commissions.</p>
+    </div>
+    <div class="cards-grid">
+      <!-- Travelers -->
+      <div class="audience-card travelers fade-up fade-up-delay-1">
+        <div class="card-tag tag-blue">TRAVELERS</div>
+        <div class="card-icon">📱</div>
+        <h3 style="color:var(--teal)">WhatsApp-First Discovery</h3>
+        <p>Chat, ask, explore, and book instantly. No app downloads required — just message and go.</p>
+        <div class="card-feature">Real-time availability & pricing</div>
+        <div class="card-feature">Natural language search</div>
+        <div class="card-feature">Instant booking confirmation</div>
+        <div class="card-feature">Multilingual support</div>
+        <button class="btn btn-secondary" style="margin-top:24px;width:100%;justify-content:center" onclick="openModal('waModal')">💬 Try WhatsApp Demo</button>
+      </div>
+      <!-- Web booking -->
+      <div class="audience-card web fade-up fade-up-delay-2">
+        <div class="card-tag tag-blue">WEB BOOKING</div>
+        <div class="card-icon">🌐</div>
+        <h3 style="color:var(--teal)">Browse, Compare & Book</h3>
+        <p>Full web experience with rich listings, photos, reviews, and seamless payment — on any device.</p>
+        <div class="card-feature">Visual property galleries</div>
+        <div class="card-feature">Side-by-side comparison</div>
+        <div class="card-feature">Secure Stripe payments</div>
+        <div class="card-feature">Instant booking receipts</div>
+        <button class="btn btn-secondary" style="margin-top:24px;width:100%;justify-content:center" onclick="openModal('webModal')">🌐 Explore Web Platform</button>
+      </div>
+      <!-- Partners -->
+      <div class="audience-card partners fade-up fade-up-delay-3">
+        <div class="card-tag tag-red">LOCAL BUSINESSES</div>
+        <div class="card-icon">🏪</div>
+        <h3 style="color:var(--orange)">Powerful Business Dashboard</h3>
+        <p>Manage your listings, promotions, and bookings from one beautiful dashboard. Go live in minutes.</p>
+        <div class="card-feature orange">Real-time booking management</div>
+        <div class="card-feature orange">Analytics & revenue tracking</div>
+        <div class="card-feature orange">AI-powered promotion tools</div>
+        <div class="card-feature orange">Notion CRM integration</div>
+        <button class="btn btn-orange" style="margin-top:24px;width:100%;justify-content:center" onclick="openModal('partnerModal')">🏪 List Your Business</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Curved divider -->
+<div class="divider" style="background:#112240">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,60 C360,0 1080,0 1440,60 L1440,0 L0,0 Z" fill="#0A192F"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     AI CONCIERGE LAYER
+════════════════════════════════════════════════════ -->
+<section class="concierge-section" id="concierge">
+  <div class="container">
+    <div class="concierge-center fade-up">
+      <div class="concierge-bot">🤖</div>
+      <span class="section-tag tag-teal">AI CONCIERGE LAYER</span>
+      <h2>Your <span class="gradient-text">intelligent guide</span> to Curaçao</h2>
+      <p style="margin-top:16px">Powered by GPT-4 and Claude, our AI concierge understands natural language, makes smart recommendations, checks real-time availability, and guides visitors from discovery to booking — 24/7.</p>
+      <div class="concierge-features">
+        <div class="concierge-feature"><span>⚡</span> Natural Language Understanding</div>
+        <div class="concierge-feature"><span>🎯</span> Smart Recommendations</div>
+        <div class="concierge-feature"><span>⏱️</span> Real-Time Availability</div>
+        <div class="concierge-feature"><span>🔒</span> Secure Transactions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FOUR SERVICE PILLARS
+════════════════════════════════════════════════════ -->
+<section class="pillars-section" id="pillars">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <span class="section-tag tag-teal">SERVICES</span>
+      <h2 class="fade-up">Four pillars, <span class="gradient-text">one platform</span></h2>
+      <p class="fade-up fade-up-delay-1" style="margin-top:16px">Every category of Curaçao hospitality, intelligently connected through our AI concierge.</p>
+    </div>
+    <div class="pillars-grid">
+      <!-- Hotels -->
+      <div class="pillar-card hotels fade-up fade-up-delay-1" onclick="openModal('hotelsModal')">
+        <span class="pillar-icon">🏨</span>
+        <div class="pillar-title">HOTELS</div>
+        <p class="pillar-desc">From boutique to resort — every accommodation category, bookable in seconds.</p>
+        <ul class="pillar-features">
+          <li><span class="dot"></span>Real-time inventory sync</li>
+          <li><span class="dot"></span>Smart traveler matching</li>
+          <li><span class="dot"></span>Direct booking engine</li>
+          <li><span class="dot"></span>24/7 guest support AI</li>
+        </ul>
+        <button class="btn btn-secondary" style="margin-top:24px;width:100%;justify-content:center;font-size:0.85rem">View Details →</button>
+      </div>
+      <!-- Restaurants -->
+      <div class="pillar-card restaurants fade-up fade-up-delay-2" onclick="openModal('restaurantsModal')">
+        <span class="pillar-icon">🍽️</span>
+        <div class="pillar-title">RESTAURANTS</div>
+        <p class="pillar-desc">From local seafood spots to fine dining — menus, reservations, and local specials.</p>
+        <ul class="pillar-features">
+          <li><span class="dot"></span>Live menus & hours</li>
+          <li><span class="dot"></span>Table reservation engine</li>
+          <li><span class="dot"></span>Local specials & promos</li>
+          <li><span class="dot"></span>Reviews & ratings</li>
+        </ul>
+        <button class="btn btn-secondary" style="margin-top:24px;width:100%;justify-content:center;font-size:0.85rem;border-color:var(--orange);color:var(--orange)" onmouseover="this.style.background='rgba(255,107,53,0.1)'" onmouseout="this.style.background='transparent'">View Details →</button>
+      </div>
+      <!-- Car Rentals -->
+      <div class="pillar-card cars fade-up fade-up-delay-3" onclick="openModal('carsModal')">
+        <span class="pillar-icon">🚗</span>
+        <div class="pillar-title">CAR RENTALS</div>
+        <p class="pillar-desc">Compare, book, and pick up — all major rental companies on one platform.</p>
+        <ul class="pillar-features">
+          <li><span class="dot"></span>Live vehicle availability</li>
+          <li><span class="dot"></span>Competitive rate comparison</li>
+          <li><span class="dot"></span>Insurance options included</li>
+          <li><span class="dot"></span>Easy pickup / drop-off</li>
+        </ul>
+        <button class="btn btn-secondary" style="margin-top:24px;width:100%;justify-content:center;font-size:0.85rem">View Details →</button>
+      </div>
+      <!-- Bars & Nightlife -->
+      <div class="pillar-card bars fade-up fade-up-delay-4" onclick="openModal('barsModal')">
+        <span class="pillar-icon">🍹</span>
+        <div class="pillar-title">BARS & NIGHTLIFE</div>
+        <p class="pillar-desc">Events, happy hours, VIP access — the full Curaçao nightlife experience.</p>
+        <ul class="pillar-features">
+          <li><span class="dot"></span>Events & parties calendar</li>
+          <li><span class="dot"></span>Happy hour alerts</li>
+          <li><span class="dot"></span>VIP experience booking</li>
+          <li><span class="dot"></span>Local insider guides</li>
+        </ul>
+        <button class="btn btn-secondary" style="margin-top:24px;width:100%;justify-content:center;font-size:0.85rem;border-color:var(--orange);color:var(--orange)" onmouseover="this.style.background='rgba(255,107,53,0.1)'" onmouseout="this.style.background='transparent'">View Details →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Curved divider -->
+<div class="divider" style="background:#112240">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,60 C360,0 1080,0 1440,60 L1440,0 L0,0 Z" fill="#0A192F"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TRAVEL AGENT COMMISSION TRACKING
+════════════════════════════════════════════════════ -->
+<section class="agents-section" id="agents">
+  <div class="container">
+    <div class="agents-content">
+      <div class="agents-visual fade-up">
+        <div class="commission-badge">💼 12–15% Commission</div>
+        <h3 style="margin-bottom:20px;color:var(--white)">Your earnings dashboard</h3>
+        <div class="agent-metric">
+          <div class="agent-metric-label">Hotels — 15% commission</div>
+          <div class="agent-metric-bar"><div class="agent-metric-fill" data-width="85" style="background:linear-gradient(90deg,var(--teal),var(--teal-dark))"></div></div>
+        </div>
+        <div class="agent-metric">
+          <div class="agent-metric-label">Restaurants — 10% commission</div>
+          <div class="agent-metric-bar"><div class="agent-metric-fill" data-width="60" style="background:linear-gradient(90deg,var(--orange),var(--orange-dark))"></div></div>
+        </div>
+        <div class="agent-metric">
+          <div class="agent-metric-label">Car Rentals — 12% commission</div>
+          <div class="agent-metric-bar"><div class="agent-metric-fill" data-width="70" style="background:linear-gradient(90deg,#7B61FF,#5B41DF)"></div></div>
+        </div>
+        <div class="agent-metric">
+          <div class="agent-metric-label">Bars & Nightlife — 8% commission</div>
+          <div class="agent-metric-bar"><div class="agent-metric-fill" data-width="45" style="background:linear-gradient(90deg,#FF6B35,#CC4400)"></div></div>
+        </div>
+        <div style="margin-top:28px;padding:16px;border-radius:12px;background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15)">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">This month's earnings</div>
+          <div style="font-size:2rem;font-weight:900;font-family:'Poppins',sans-serif;color:var(--teal)">$2,847 <span style="font-size:0.9rem;color:var(--text-muted);font-weight:400">USD</span></div>
+          <div style="font-size:0.8rem;color:#22c55e;margin-top:4px">↑ +23% vs last month</div>
+        </div>
+      </div>
+      <div class="agents-info fade-up fade-up-delay-2">
+        <span class="section-tag tag-orange">TRAVEL AGENT PORTAL</span>
+        <h2>Earn while you <span class="gradient-text">recommend paradise</span></h2>
+        <p style="margin-top:16px;margin-bottom:24px">Join our global travel agent network and earn automated commissions on every booking you generate. No invoicing, no chasing payments — just pure earnings.</p>
+        <ul class="agent-feature-list">
+          <li><span class="icon">💰</span>12–15% commission on all hotel bookings, auto-calculated and paid monthly</li>
+          <li><span class="icon">📊</span>Real-time performance analytics and booking tracking dashboard</li>
+          <li><span class="icon">🔗</span>Unique referral links and custom landing pages for your clients</li>
+          <li><span class="icon">⚡</span>Instant payouts via Stripe Connect — no minimum threshold</li>
+          <li><span class="icon">🌍</span>Serve clients globally; all bookings in USD with multi-currency display</li>
+        </ul>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-orange" onclick="openModal('agentModal')">🤝 Join as Travel Agent</button>
+          <button class="btn btn-secondary" onclick="openModal('agentModal')">Learn About Commissions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Curved divider -->
+<div class="divider" style="background:#0A192F">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,0 C360,60 1080,60 1440,0 L1440,60 L0,60 Z" fill="#112240"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PRICING / REVENUE ENGINE
+════════════════════════════════════════════════════ -->
+<section class="pricing-section" id="pricing">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <span class="section-tag tag-orange">REVENUE ENGINE</span>
+      <h2 class="fade-up">Simple, transparent <span class="gradient-text">pricing</span></h2>
+      <p class="fade-up fade-up-delay-1" style="margin-top:16px">Local business subscriptions — go live in minutes. No hidden fees, cancel any time.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- Basic -->
+      <div class="pricing-card fade-up fade-up-delay-1">
+        <div class="plan-name">BASIC</div>
+        <div class="price">
+          <span class="price-amount">$49</span>
+          <span class="price-period"> / month</span>
+        </div>
+        <div class="price-desc">Perfect for starting businesses</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> 1 business listing</li>
+          <li><span class="check">✓</span> Basic AI chatbot responses</li>
+          <li><span class="check">✓</span> Up to 50 bookings/month</li>
+          <li><span class="check">✓</span> WhatsApp integration</li>
+          <li><span class="check">✓</span> Analytics dashboard</li>
+          <li class="disabled"><span class="cross">✗</span> Priority placement</li>
+          <li class="disabled"><span class="cross">✗</span> Custom promotions</li>
+          <li class="disabled"><span class="cross">✗</span> Travel agent visibility</li>
+        </ul>
+        <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="openModal('planBasicModal')">Choose Basic</button>
+      </div>
+      <!-- Pro (featured) -->
+      <div class="pricing-card featured fade-up fade-up-delay-2">
+        <div class="plan-name">PRO</div>
+        <div class="price">
+          <span class="price-amount">$149</span>
+          <span class="price-period"> / month</span>
+        </div>
+        <div class="price-desc">For growing hospitality businesses</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Up to 5 listings</li>
+          <li><span class="check">✓</span> Advanced AI concierge</li>
+          <li><span class="check">✓</span> Unlimited bookings</li>
+          <li><span class="check">✓</span> WhatsApp + Web</li>
+          <li><span class="check">✓</span> Advanced analytics</li>
+          <li><span class="check">✓</span> Priority placement</li>
+          <li><span class="check">✓</span> Custom promotions</li>
+          <li><span class="check">✓</span> Travel agent visibility</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="openModal('planProModal')">Choose Pro</button>
+      </div>
+      <!-- Enterprise -->
+      <div class="pricing-card fade-up fade-up-delay-3">
+        <div class="plan-name">ENTERPRISE</div>
+        <div class="price">
+          <span class="price-amount">$399</span>
+          <span class="price-period"> / month</span>
+        </div>
+        <div class="price-desc">For hotel groups & resort chains</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Unlimited listings</li>
+          <li><span class="check">✓</span> Custom AI persona</li>
+          <li><span class="check">✓</span> Unlimited bookings</li>
+          <li><span class="check">✓</span> All channels + API</li>
+          <li><span class="check">✓</span> White-label options</li>
+          <li><span class="check">✓</span> Top priority placement</li>
+          <li><span class="check">✓</span> Dedicated account manager</li>
+          <li><span class="check">✓</span> Custom commission rates</li>
+        </ul>
+        <button class="btn btn-orange" style="width:100%;justify-content:center" onclick="openModal('planEnterpriseModal')">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Curved divider -->
+<div class="divider" style="background:#112240">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,60 C360,0 1080,0 1440,60 L1440,0 L0,0 Z" fill="#0A192F"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PLATFORM STACK
+════════════════════════════════════════════════════ -->
+<section class="stack-section" id="stack">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <span class="section-tag tag-teal">PLATFORM STACK</span>
+      <h2 class="fade-up">Built on <span class="gradient-text">world-class infrastructure</span></h2>
+      <p class="fade-up fade-up-delay-1" style="margin-top:16px">Enterprise-grade reliability powered by the best tools in the industry.</p>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-card fade-up fade-up-delay-1" onclick="openModal('stackModal')">
+        <div class="stack-icon" style="background:rgba(0,229,255,0.1);color:var(--teal)">🗄️</div>
+        <div class="stack-name">Notion CRM</div>
+        <div class="stack-desc">Centralize leads, contacts, and partner relationships with two-way sync</div>
+      </div>
+      <div class="stack-card fade-up fade-up-delay-2" onclick="openModal('stackModal')">
+        <div class="stack-icon" style="background:rgba(255,255,255,0.08)">▲</div>
+        <div class="stack-name">Vercel Web App</div>
+        <div class="stack-desc">Fast, scalable, SEO-optimized Next.js frontend with global CDN</div>
+      </div>
+      <div class="stack-card fade-up fade-up-delay-3" onclick="openModal('stackModal')">
+        <div class="stack-icon" style="background:rgba(255,107,53,0.1)">☁️</div>
+        <div class="stack-name">Cloudflare Workers</div>
+        <div class="stack-desc">Edge-powered APIs for speed, security, and sub-millisecond reliability</div>
+      </div>
+      <div class="stack-card fade-up fade-up-delay-4" onclick="openModal('stackModal')">
+        <div class="stack-icon" style="background:rgba(0,229,255,0.1)">🐘</div>
+        <div class="stack-name">Neon Postgres</div>
+        <div class="stack-desc">Serverless PostgreSQL database built for scale and zero cold starts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     CALLOUT — AI + SECURE + BUILT FOR CURAÇAO
+════════════════════════════════════════════════════ -->
+<section class="callout-section">
+  <div class="container">
+    <div class="callout-grid">
+      <div class="callout-item fade-up">
+        <div class="callout-icon">💬</div>
+        <div>
+          <h4>AI-Powered Conversations</h4>
+          <p>GPT-4 + Claude AI handles traveler queries 24/7 in multiple languages — English, Dutch, Papiamentu, and Spanish.</p>
+        </div>
+      </div>
+      <div class="callout-item fade-up fade-up-delay-1">
+        <div class="callout-icon">🔒</div>
+        <div>
+          <h4>Secure Payments & Data</h4>
+          <p>Stripe Connect for subscriptions and commissions. All data encrypted in transit and at rest. GDPR compliant.</p>
+        </div>
+      </div>
+      <div class="callout-item fade-up fade-up-delay-2">
+        <div class="callout-icon">🌍</div>
+        <div>
+          <h4>Built for Curaçao by Curaçao</h4>
+          <p>Deep local knowledge baked into every recommendation. We know the best spots because we live here.</p>
+        </div>
+      </div>
+      <div class="callout-item fade-up fade-up-delay-3">
+        <div class="callout-icon">❤️</div>
+        <div>
+          <h4>Local Heart. Global Reach.</h4>
+          <p>Serving global travel agents and international visitors while keeping every ANG spent in the local economy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     CTA SECTION
+════════════════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="container" style="position:relative;z-index:1">
+    <span class="section-tag tag-teal fade-up">READY TO CONNECT?</span>
+    <h2 class="fade-up fade-up-delay-1">Start today. <span class="gradient-text">Go live this week.</span></h2>
+    <p class="fade-up fade-up-delay-2" style="color:rgba(255,255,255,0.7)">Join Curaçao's first AI tourism platform. List your business, join as a travel agent, or explore as a traveler.</p>
+    <div class="cta-actions fade-up fade-up-delay-3">
+      <button class="btn btn-primary" style="font-size:1rem;padding:16px 36px" onclick="openModal('getStartedModal')">🏨 List My Business — Free Trial</button>
+      <button class="btn btn-secondary" style="font-size:1rem;padding:16px 36px" onclick="openModal('agentModal')">🤝 Become a Travel Agent</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" style="margin-bottom:16px;display:inline-flex">
+          <div class="logo-icon">🌊</div>
+          <div class="logo-text" style="margin-left:12px">Curaçao <span>Connect</span> Pro</div>
+        </a>
+        <p>Curaçao's first AI-powered tourism concierge platform. Connecting travelers, local businesses, and global travel agents through WhatsApp and the web.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="Instagram">📸</a>
+          <a href="#" class="social-link" title="WhatsApp" onclick="openModal('waModal');return false">💬</a>
+          <a href="#" class="social-link" title="LinkedIn">💼</a>
+          <a href="https://github.com/curacao-connect/curacao-connect-pro" target="_blank" class="social-link" title="GitHub">⌨️</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="#pillars">Hotels</a></li>
+          <li><a href="#pillars">Restaurants</a></li>
+          <li><a href="#pillars">Car Rentals</a></li>
+          <li><a href="#pillars">Bars & Nightlife</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Business</h5>
+        <ul>
+          <li><a href="#pricing">Pricing Plans</a></li>
+          <li><a href="#agents">Travel Agents</a></li>
+          <li><a href="#" onclick="openModal('partnerModal');return false">Partner Portal</a></li>
+          <li><a href="#" onclick="openModal('getStartedModal');return false">Get Started</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Curaçao Connect Pro. All rights reserved. Built with ❤️ in Curaçao.</p>
+      <div class="footer-tagline">
+        <div class="big">CONNECT • DISCOVER • EXPERIENCE</div>
+        <div class="small">The best of Curaçao, connected. — Local heart. Global reach.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════
+     WHATSAPP FLOAT BUTTON
+════════════════════════════════════════════════════ -->
+<button class="whatsapp-float" onclick="openModal('waModal')" title="Chat on WhatsApp">
+  <div class="whatsapp-pulse"></div>
+  💬
+  <div class="whatsapp-tooltip">Chat with AI Concierge</div>
+</button>
+
+<!-- ═══════════════════════════════════════════════
+     TOAST NOTIFICATION
+════════════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <div class="toast-icon">💬</div>
+  <div>
+    <div class="toast-title">WhatsApp Connected!</div>
+    <div class="toast-msg">AI Concierge is ready. Message +5999 523 0683</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════════ -->
+
+<!-- Get Started Modal -->
+<div class="modal-overlay" id="getStartedModal" onclick="closeOnOverlay(event,'getStartedModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('getStartedModal')">✕</button>
+    <div class="modal-icon">🏨</div>
+    <h3>List Your Business on Curaçao Connect Pro</h3>
+    <p>Join <span class="highlight">Curaçao's first AI tourism platform</span> and start receiving bookings from travelers and global travel agents.</p>
+    <ul class="modal-list">
+      <li>14-day free trial — no credit card required</li>
+      <li>Go live in under 10 minutes with our setup wizard</li>
+      <li>AI concierge handles inquiries 24/7 automatically</li>
+      <li>Receive bookings via WhatsApp + your web listing</li>
+      <li>Track revenue and analytics in your dashboard</li>
+    </ul>
+    <p style="font-size:0.85rem;color:var(--text-muted)">🚀 <em>Beta launch — first 50 businesses get 3 months free on the Pro plan.</em></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="showComingSoon('business signup')">Start Free Trial →</button>
+      <button class="btn btn-secondary" onclick="closeModal('getStartedModal')">View Pricing First</button>
+    </div>
+  </div>
+</div>
+
+<!-- Travel Agent Modal -->
+<div class="modal-overlay" id="agentModal" onclick="closeOnOverlay(event,'agentModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('agentModal')">✕</button>
+    <div class="modal-icon">🤝</div>
+    <h3>Travel Agent Commission Program</h3>
+    <p>Earn <span class="highlight">12–15% commission</span> on every booking you refer — paid automatically via Stripe Connect, no invoicing needed.</p>
+    <ul class="modal-list">
+      <li><strong>Hotels:</strong> 15% per booking (highest in the market)</li>
+      <li><strong>Car Rentals:</strong> 12% per booking</li>
+      <li><strong>Restaurants:</strong> 10% per reservation value</li>
+      <li><strong>Bars & Nightlife:</strong> 8% on VIP packages</li>
+      <li>Monthly automatic payouts, no minimum threshold</li>
+      <li>Unique referral links + branded client landing pages</li>
+      <li>Real-time dashboard showing all bookings & earnings</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-orange" onclick="showComingSoon('travel agent portal')">Join Agent Network →</button>
+      <button class="btn btn-secondary" onclick="closeModal('agentModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Demo Modal -->
+<div class="modal-overlay" id="waModal" onclick="closeOnOverlay(event,'waModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('waModal')">✕</button>
+    <div class="modal-icon">💬</div>
+    <h3>WhatsApp AI Concierge Demo</h3>
+    <p>This is how your travelers experience Curaçao Connect Pro — through a natural WhatsApp conversation.</p>
+    <div class="wa-chat">
+      <div class="wa-header">
+        <div class="wa-avatar">🤖</div>
+        <div>
+          <div class="wa-name">Curaçao Connect Pro</div>
+          <div class="wa-status">● Online</div>
+        </div>
+      </div>
+      <div class="wa-messages">
+        <div class="wa-msg received">Hi! I'm your AI guide to Curaçao 🌊 Where are you staying and what are you looking for?<div class="time">09:42</div></div>
+        <div class="wa-msg sent">We arrive next Friday, 2 adults, looking for a boutique hotel near Willemstad and a good seafood restaurant nearby<div class="time">09:43</div></div>
+        <div class="wa-msg received">Perfect! I found 3 boutique hotels in Pietermaai with availability: 1) Kura Hulanda (from $189/night ⭐4.8) 2) Avila Beach Hotel (from $155/night ⭐4.6) 3) Scuba Lodge (from $129/night ⭐4.5). Which interests you? I'll also reserve the best seafood spot! 🦞<div class="time">09:43</div></div>
+        <div class="wa-msg sent">Kura Hulanda sounds great! And yes please for the restaurant 🙏<div class="time">09:44</div></div>
+        <div class="wa-msg received">✅ Checking availability for Kura Hulanda... Available! Shall I book it? And I'll reserve a table at Gouverneur de Rouville — the best harbor-view seafood in the city!<div class="time">09:44</div></div>
+      </div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:12px">👆 This is a demo flow. Live soon at <strong style="color:var(--teal)">+5999 523 0683</strong></p>
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn-primary" onclick="showWAToast()">📱 Message on WhatsApp</button>
+      <button class="btn btn-secondary" onclick="closeModal('waModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partner / Business Login Modal -->
+<div class="modal-overlay" id="partnerModal" onclick="closeOnOverlay(event,'partnerModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('partnerModal')">✕</button>
+    <div class="modal-icon">🏪</div>
+    <h3>Business Partner Dashboard</h3>
+    <p>Your <span class="highlight">all-in-one control center</span> for managing your Curaçao business on the platform.</p>
+    <ul class="modal-list">
+      <li>Real-time booking notifications and management</li>
+      <li>Revenue and performance analytics</li>
+      <li>AI-generated promotional content creation</li>
+      <li>Travel agent referral tracking</li>
+      <li>Guest communication via AI concierge</li>
+      <li>Notion CRM sync for lead management</li>
+    </ul>
+    <p style="font-size:0.85rem;padding:12px;background:rgba(0,229,255,0.05);border-radius:8px;border-left:3px solid var(--teal)">🚀 Partner portal launching <strong style="color:var(--teal)">August 2026</strong>. Beta partners get 3 months free.</p>
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn-orange" onclick="showComingSoon('partner portal')">Join Beta Waitlist →</button>
+      <button class="btn btn-secondary" onclick="closeModal('partnerModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pricing modals -->
+<div class="modal-overlay" id="planBasicModal" onclick="closeOnOverlay(event,'planBasicModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('planBasicModal')">✕</button>
+    <div class="modal-icon">🌱</div>
+    <h3>Basic Plan — $49/month</h3>
+    <p>Perfect for independent hotels, restaurants, and bars just getting started on the platform.</p>
+    <ul class="modal-list">
+      <li>1 business listing with photos and description</li>
+      <li>Up to 50 bookings per month</li>
+      <li>WhatsApp AI concierge integration</li>
+      <li>Basic analytics and revenue dashboard</li>
+      <li>14-day free trial — cancel anytime</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="showComingSoon('Basic plan checkout')">Start 14-Day Free Trial →</button>
+      <button class="btn btn-secondary" onclick="closeModal('planBasicModal')">Compare Plans</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="planProModal" onclick="closeOnOverlay(event,'planProModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('planProModal')">✕</button>
+    <div class="modal-icon">⭐</div>
+    <h3>Pro Plan — $149/month</h3>
+    <p>The <span class="highlight">most popular</span> plan for growing hospitality businesses ready to scale.</p>
+    <ul class="modal-list">
+      <li>Up to 5 listings across different categories</li>
+      <li>Unlimited bookings — no caps, no overages</li>
+      <li>Advanced AI concierge with custom personality</li>
+      <li>Priority placement in search results</li>
+      <li>Full travel agent visibility & commissions</li>
+      <li>Custom promotions, deals, and seasonal offers</li>
+      <li>Advanced analytics with revenue forecasting</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="showComingSoon('Pro plan checkout')">Start 14-Day Free Trial →</button>
+      <button class="btn btn-secondary" onclick="closeModal('planProModal')">Talk to Sales</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="planEnterpriseModal" onclick="closeOnOverlay(event,'planEnterpriseModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('planEnterpriseModal')">✕</button>
+    <div class="modal-icon">🏢</div>
+    <h3>Enterprise Plan — $399/month</h3>
+    <p>For hotel groups, resort chains, and tourism boards managing multiple properties at scale.</p>
+    <ul class="modal-list">
+      <li>Unlimited listings across all categories</li>
+      <li>Custom AI persona with your brand voice</li>
+      <li>White-label booking portal option</li>
+      <li>Dedicated account manager and priority support</li>
+      <li>Custom commission rates for your agent network</li>
+      <li>API access for CRM and PMS integration</li>
+      <li>Custom SLA and data residency options</li>
+    </ul>
+    <p style="font-size:0.85rem;color:var(--text-muted)">Contact us for custom pricing on larger deployments.</p>
+    <div class="modal-actions">
+      <button class="btn btn-orange" onclick="showComingSoon('Enterprise sales contact')">Contact Sales Team →</button>
+      <button class="btn btn-secondary" onclick="closeModal('planEnterpriseModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Service pillar modals -->
+<div class="modal-overlay" id="hotelsModal" onclick="closeOnOverlay(event,'hotelsModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('hotelsModal')">✕</button>
+    <div class="modal-icon">🏨</div>
+    <h3>Hotels — Full Feature Set</h3>
+    <p>Connect your hotel to the AI concierge and start receiving bookings from travelers and global agents.</p>
+    <ul class="modal-list">
+      <li>Real-time inventory sync via channel manager API</li>
+      <li>Smart matching — AI recommends your hotel to ideal guests</li>
+      <li>Direct booking engine embedded in WhatsApp & web</li>
+      <li>Automated guest pre-arrival communication</li>
+      <li>Travel agent commission tracking — 15% per booking</li>
+      <li>Review management and response automation</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="showComingSoon('hotel onboarding')">List My Hotel →</button>
+      <button class="btn btn-secondary" onclick="closeModal('hotelsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="restaurantsModal" onclick="closeOnOverlay(event,'restaurantsModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('restaurantsModal')">✕</button>
+    <div class="modal-icon">🍽️</div>
+    <h3>Restaurants — Full Feature Set</h3>
+    <p>Turn your restaurant into a bookable destination for every traveler who arrives on the island.</p>
+    <ul class="modal-list">
+      <li>Live menu management — update dishes and prices instantly</li>
+      <li>Table reservation engine with WhatsApp confirmation</li>
+      <li>Local specials and promotions calendar</li>
+      <li>Automated review aggregation and response</li>
+      <li>Travel agent referral tracking — 10% commission</li>
+      <li>Happy hour and event promotion tools</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-orange" onclick="showComingSoon('restaurant onboarding')">List My Restaurant →</button>
+      <button class="btn btn-secondary" onclick="closeModal('restaurantsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="carsModal" onclick="closeOnOverlay(event,'carsModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('carsModal')">✕</button>
+    <div class="modal-icon">🚗</div>
+    <h3>Car Rentals — Full Feature Set</h3>
+    <p>Let the AI concierge recommend and book your vehicles for travelers the moment they land.</p>
+    <ul class="modal-list">
+      <li>Live fleet availability and pricing management</li>
+      <li>Competitive rate comparison display</li>
+      <li>Insurance options and add-ons at checkout</li>
+      <li>Pickup/drop-off scheduling and coordination</li>
+      <li>Travel agent visibility — 12% commission per booking</li>
+      <li>Automated booking confirmations and reminders</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="showComingSoon('car rental onboarding')">List My Fleet →</button>
+      <button class="btn btn-secondary" onclick="closeModal('carsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="barsModal" onclick="closeOnOverlay(event,'barsModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('barsModal')">✕</button>
+    <div class="modal-icon">🍹</div>
+    <h3>Bars & Nightlife — Full Feature Set</h3>
+    <p>Put your venue on the map for every traveler looking for the best of Curaçao after dark.</p>
+    <ul class="modal-list">
+      <li>Events and parties calendar — synced to AI recommendations</li>
+      <li>Happy hour alerts pushed to nearby travelers via WhatsApp</li>
+      <li>VIP experience and table booking management</li>
+      <li>Local guide and insider tip content creation</li>
+      <li>Travel agent visibility — 8% on VIP package bookings</li>
+      <li>Geo-targeted promotions for travelers near your venue</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn btn-orange" onclick="showComingSoon('bar & nightlife onboarding')">List My Venue →</button>
+      <button class="btn btn-secondary" onclick="closeModal('barsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Web Platform Modal -->
+<div class="modal-overlay" id="webModal" onclick="closeOnOverlay(event,'webModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('webModal')">✕</button>
+    <div class="modal-icon">🌐</div>
+    <h3>Web Booking Platform</h3>
+    <p>The full web experience — browse, compare, and book everything Curaçao has to offer.</p>
+    <ul class="modal-list">
+      <li>Beautiful property pages with high-res galleries</li>
+      <li>Side-by-side comparison for hotels and car rentals</li>
+      <li>Secure checkout powered by Stripe — all major cards</li>
+      <li>Instant booking confirmation by email and WhatsApp</li>
+      <li>Trip itinerary builder with AI suggestions</li>
+      <li>Multi-language support — EN, NL, Papiamentu, ES</li>
+    </ul>
+    <p style="font-size:0.85rem;padding:12px;background:rgba(0,229,255,0.05);border-radius:8px;border-left:3px solid var(--teal)">🌐 Web platform launching <strong style="color:var(--teal)">August 2026</strong>.</p>
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn-primary" onclick="showComingSoon('web platform beta')">Join Beta Waitlist →</button>
+      <button class="btn btn-secondary" onclick="closeModal('webModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stack Modal -->
+<div class="modal-overlay" id="stackModal" onclick="closeOnOverlay(event,'stackModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('stackModal')">✕</button>
+    <div class="modal-icon">⚙️</div>
+    <h3>Our Technology Stack</h3>
+    <p>Built on enterprise-grade infrastructure designed for the scale of global tourism.</p>
+    <ul class="modal-list">
+      <li><strong>Frontend:</strong> Next.js 14 + TailwindCSS on Vercel — sub-second loads globally</li>
+      <li><strong>Backend:</strong> Cloudflare Workers — 275+ edge locations, zero cold starts</li>
+      <li><strong>Database:</strong> Neon Postgres — serverless, auto-scaling, GDPR compliant</li>
+      <li><strong>AI:</strong> OpenAI GPT-4o + Anthropic Claude 3 Haiku for chat</li>
+      <li><strong>Payments:</strong> Stripe Connect for subscriptions + commissions</li>
+      <li><strong>CRM:</strong> Notion API — two-way sync for business management</li>
+    </ul>
+    <div class="modal-actions">
+      <a href="https://github.com/curacao-connect/curacao-connect-pro" target="_blank" class="btn btn-secondary">View on GitHub →</a>
+      <button class="btn btn-secondary" onclick="closeModal('stackModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+  /* ─── Sticky header on scroll ─── */
+  const header = document.getElementById('mainHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  /* ─── Mobile nav toggle ─── */
+  function toggleMobile() {
+    document.getElementById('mobileNav').classList.toggle('open');
+  }
+
+  /* ─── Intersection Observer for fade-up ─── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  /* ─── Progress bar animation on scroll ─── */
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.agent-metric-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const agentsSection = document.querySelector('.agents-section');
+  if (agentsSection) barObserver.observe(agentsSection);
+
+  /* ─── Modal helpers ─── */
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeOnOverlay(e, id) {
+    if (e.target.id === id) closeModal(id);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => {
+        m.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    }
+  });
+
+  /* ─── Coming soon demo alert ─── */
+  function showComingSoon(feature) {
+    const feature_clean = feature.charAt(0).toUpperCase() + feature.slice(1);
+    // close any open modals first
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    document.body.style.overflow = '';
+    // show toast-style notification
+    showToast('🚀 Coming Soon!', `${feature_clean} — launching August 2026. You'd be redirected here!`);
+  }
+
+  /* ─── Toast notification ─── */
+  function showToast(title, msg) {
+    const toast = document.getElementById('toast');
+    toast.querySelector('.toast-title').textContent = title;
+    toast.querySelector('.toast-msg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  /* ─── WhatsApp toast ─── */
+  function showWAToast() {
+    closeModal('waModal');
+    showToast('💬 Opening WhatsApp...', 'Connecting to +5999 523 0683 — AI Concierge ready!');
+    // In production: window.open('https://wa.me/59995230683', '_blank');
+  }
+
+  /* ─── Smooth scroll for nav links ─── */
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  /* ─── Auto-show WhatsApp hint after 8 seconds ─── */
+  setTimeout(() => {
+    showToast('👋 Welcome to Curaçao Connect Pro!', 'Explore our AI Tourism Platform — click any section to learn more.');
+  }, 3000);
+</script>
+</body>
+</html>
